@@ -1,4 +1,5 @@
 # 安装
+- [官方文档](http://docs.ansible.com/ansible/intro_installation.html)
 ## 1. yum
 ```
 yum install epel-release  
@@ -19,6 +20,7 @@ pip install ansible
 ```
 
 # 主要命令
+
 ```
 # 1. ansible
 # 默认使用command模块
@@ -42,6 +44,7 @@ Usage: ansible-pull -U <repository> [options]
 Usage: ansible-vault [create|decrypt|edit|encrypt|rekey|view] [--help] [options] vaultfile.yml
 ```
 # Quick Start
+- [官方文档](http://docs.ansible.com/ansible/intro_getting_started.html)
 ```
 # 1. 编辑host inventory文件
 /etc/ansible/hosts  
@@ -77,6 +80,7 @@ export ANSIBLE_HOST_KEY_CHECKING=False
 ``` 
 
 # Host and Group
+- [官方文档](http://docs.ansible.com/ansible/intro_inventory.html)
 ## inventory文件
 ```
 /etc/ansible/hosts
@@ -106,16 +110,16 @@ webserver1
 webserver2
 webserver3     ansible_connection=ssh      ansible_user=batman
 
-## 主机变量
+# 主机变量
 [atlanta]
 host1     http_port=80     maxRequestsPerChild=808
 
-## 组变量
+# 组变量
 [atlanta:vars]
 ntp_server=ntp.atlanta.example.com
 proxy=proxy.atlanta.example.com
 
-## 组与组的包含关系, 组变量
+# 组与组的包含关系, 组变量
 [atlanta]
 host1
 host2
@@ -233,9 +237,18 @@ ruby_module_host  ansible_ruby_interpreter=/usr/bin/ruby.1.9.3
     state: directory
 ```
 
-# 动态库
+# 动态库 
+- [官方文档](http://docs.ansible.com/ansible/intro_dynamic_inventory.html)
+## cobbler外部库脚本
+
+## AWS EC2外部库脚本
+
+## OpenStack外部库脚本
+
+## 其他
 
 # Patterns
+- [官方文档](http://docs.ansible.com/ansible/intro_patterns.html)
 ```
 ansible <pattern_goes_here> -m <module_name> -a <arguments>
 
@@ -290,6 +303,7 @@ ansible-playbook site.yml --limit @retry_hosts.txt
 ```
 
 # Ad-Hoc命令
+- [官方文档](http://docs.ansible.com/ansible/intro_adhoc.html)
 - 只想迅速执行, 不用保存的命令
 
 ## 并发和shell命令
