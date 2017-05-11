@@ -164,7 +164,7 @@ database_server: storage.example.org
 ```
 ## 库文件参数列表
 ### 主机连接
-ansible_connection: smart/ssh/paramiko
+- ansible_connection smart/ssh/paramiko
 
 ### ssh连接
 - ansible_host 连接的主机名
