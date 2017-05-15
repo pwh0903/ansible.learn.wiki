@@ -217,3 +217,10 @@ ansible-play playbook.yml -f 10
 ## Ansible-Pull
 - 如果你想颠倒架构, 让节点主动向中心检查, 而不是中心向节点推送
 - ansbile-pull是一个小脚本, 向git checkout配置文件, 并用ansible-playbook执行
+- 在将checkout location做了负载均衡的情况下, ansible-pull几乎可以无限扩展
+
+## 小技巧
+- ansible-playbook playbook.yml --syntax-check 检查playbook语法
+- ansible-playbook playbook.yml --verbose 打印细节信息
+- 查看playbook影响的主机 ansible-playbook playbook.yml --list-hosts
+
