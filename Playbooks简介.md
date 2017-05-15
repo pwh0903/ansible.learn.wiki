@@ -1,5 +1,6 @@
 # Playbooks
 Playbooks是ansible的配置/部署和编排语言, 可以描述希望远程系统执行的策略或者一般IT流程中的步骤
+[官方文档](http://docs.ansible.com/ansible/playbooks_intro.html)
 
 # Playbook语言示例
 - 使用YAML表示
