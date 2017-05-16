@@ -254,7 +254,7 @@ The authorized_key pattern is exactly where it comes up most.
   until: result.stdout.find("all systems go") != -1
   retries: 5
   delay: 10
-``
+```
 
 ## 查找第一个匹配的文件
 - 不常用的功能
