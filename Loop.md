@@ -88,7 +88,7 @@ tasks:
 
 ## Looping over Fileglobs
 - with_fileglob匹配单个目录中的所有文件(不递归, 匹配一个表达式)
-- 如果在with_fileglob中使用相对路径, base为roles/<rolename>/files目录
+- 如果在with_fileglob中使用相对路径, base为roles/rolename/files目录
 ```
 ---
 - hosts: all
@@ -191,7 +191,7 @@ users:
 ```
 Subelements walks a list of hashes (aka dictionaries) and then traverses a list with a given (nested sub-)key inside of those records.
 
-Optionally, you can add a third element to the subelements list, that holds a dictionary of flags. Currently you can add the ‘skip_missing’ flag. If set to True, the lookup plugin will skip the lists items that do not contain the given subkey. Without this flag, or if that flag is set to False, the plugin will yield an error and complain about the missing subkey.
+Optionally, you can add a third element to the subelements list, that holds a dictionary of flags. Currently you can add the 'skip_missing' flag. If set to True, the lookup plugin will skip the lists items that do not contain the given subkey. Without this flag, or if that flag is set to False, the plugin will yield an error and complain about the missing subkey.
 
 The authorized_key pattern is exactly where it comes up most.
 
@@ -297,6 +297,15 @@ The authorized_key pattern is exactly where it comes up most.
   with_lines:
     - "/usr/bin/frobnications_per_host --param {{ inventory_hostname }}"
 ```
+ 
+## 遍历带索引的列表
+```
+- name: indexed loop demo
+  debug:
+    msg: "at array position {{ item.0 }} there is a value {{ item.1 }}"
+  with_indexed_items:
+    - "{{ some_list }}"
+```
 
 ## 遍历ini文件
 - ini插件
@@ -310,7 +319,7 @@ value2=section1/value2
 value1=section2/value1
 value2=section2/value2
 
-# 使用ini插件
+# 使用with_ini
 - debug:
     msg: "{{ item }}"
   with_ini:
