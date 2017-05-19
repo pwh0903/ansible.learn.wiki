@@ -1,5 +1,5 @@
 # Variables
-- 使用variables配置一些不用系统间的差异
+- 使用variables应用于一些不用系统间有差异的值
 
 ## 有效的变量名
 - 字母/数字/下划线组成
@@ -16,16 +16,19 @@ foo.field1
 ```
 
 ## 定义在Inventory中的变量
+- 根据hosts所在的groups设置变量
+- 比如设置Boston组中的主机的NTP服务器为ntp.boston.example.com
 
 ## 定义在playbook中的变量
+- 可以在playbook中直接定义变量
 ```
 - hosts: webservers
   vars:
     http_port: 80
 ```
 
-## 使用变量 Jinja2
-- ansible中使用Jinja2模板引用变量
+## 使用变量: Jinja2
+- ansible中使用Jinja2模板系统在playbook中引用变量
 - 在template中, 可以访问主机范围内的所有变量, 也可以读取其他主机的变量
 ```
 # 在template中引用
@@ -33,6 +36,13 @@ My amp goes to {{ max_amp_value }}
 
 # 直接在playbook中使用
 template: src=foo.cfg.j2 dest={{ remote_install_path }}/foo.cfg
+```
+
+## YMAL变量
+```
+- hosts: app_servers
+  vars:
+    app_path: "{{ base_path }}/22"
 ```
 
 ## 系统信息收集: Facts
@@ -70,18 +80,18 @@ ansible localhost -m setup -a "filter=ansible_local"
 
 # 返回值
 "ansible_local": {
-        "preferences": {
-            "general": {
-                "asdf" : "1",
-                "bar"  : "2"
-            }
+    "preferences": {
+        "general": {
+            "asdf" : "1",
+            "bar"  : "2"
         }
+    }
  }
 
-# 该值可以被引用
+# 该值可以在playbook中被引用
 {{ ansible_local.preferences.general.asdf }}
 ```
-- 如果在play中包含了copy自定义facts文件的任务, 需要重新运行以下setup模块, 不然自定义的fact将在下一次play时生效
+- 如果在play中包含了copy自定义facts文件的任务, 需要重新运行一下setup模块, 不然自定义的fact将在下一次play时才生效
 ```
 - hosts: webservers
   tasks:
@@ -111,10 +121,14 @@ ansible localhost -m setup -a "filter=ansible_local"
 {{ hostvars['asdf.example.com']['ansible_os_family'] }}
 ```
 - 在fact缓存关闭的情况下, ansible必须在当前play与asdf.example.com沟通以得到fact信息
-- ansible 1.8以上的版本支持保存playbooks运行时收集的facts
-- cache插件 redis/jsonfile
+- ansible 1.8以上的版本, 支持保存playbooks运行时收集的facts
+- 假设有上千台主机, fact缓存可以被配置每晚运行一次, 一小部分主机的配置可以通过ad-hoc定时运行
+- 使用fact缓存, 不同groups之间的机器可以相互引用变量而不用在每次执行playbook时与被引用变量的主机通信
+- 为了从fact缓存中获利, 要将gathering设置为smart或explicit, 或在play中将gather_facts设置为false
+- ansible自带的cache插件 redis/jsonfile
 ```
-# 使用redis
+# 配置缓存使用redis
+# 目前版本还不支持设置redis的port和password
 /etc/ansible/ansible.cfg
 [defaults]
 gathering = smart
@@ -126,7 +140,7 @@ yum install redis
 service redis start
 pip install redis
 
-# 使用jsonfile
+# 配置缓存使用jsonfile
 /etc/ansible/ansible.cfg
 [defaults]
 gathering = smart
@@ -137,20 +151,20 @@ fact_caching_timeout = 86400
 
 ## 注册变量
 - 变量的另一个主要用途是保存命令执行的结果
+- 执行结果因模块而异, 在运行playbook时使用-v来查看结果
 ```
 - hosts: web_servers
-
   tasks:
+    - shell: /usr/bin/foo
+      register: foo_result
+      ignore_errors: True
 
-     - shell: /usr/bin/foo
-       register: foo_result
-       ignore_errors: True
-
-     - shell: /usr/bin/bar
-       when: foo_result.rc == 5
+    - shell: /usr/bin/bar
+      when: foo_result.rc == 5
 ```
 
 ## 访问复杂变量数据
+- 有些fact, 使用嵌套的数据结构
 ```
 {{ ansible_eth0["ipv4"]["address"] }}
 {{ ansible_eth0.ipv4.address }}
@@ -182,10 +196,15 @@ fact_caching_timeout = 86400
 - environment
 
 ## 变量文件分离
-- 将某些敏感变量存放在其他文件中
+- 使用源码控制来管理playbook, 一般的变量公用, 一些敏感的变量私有
+- 将某些敏感变量从playbook中分离出来, 存放在其他文件中
 ```
 ---
+# 变量文件 vars/external_vars.yml
+somevar: somevalue
+password: magic
 
+---
 - hosts: all
   remote_user: root
   vars:
@@ -194,15 +213,18 @@ fact_caching_timeout = 86400
     - /vars/external_vars.yml
 
   tasks:
-
   - name: this is just a placeholder
     command: /bin/echo foo
 ``` 
 
 ## 在命令行传递参数
+- 还可以通过命令行传递变量, 在运行通用版playbook时比较有用
 ```
----
+# eg.
+ansible-playbook release.yml --extra-vars "version=1.23.45 other_variable=foo
 
+# playbook
+---
 - hosts: '{{ hosts }}'
   remote_user: '{{ user }}'
 
@@ -218,4 +240,47 @@ ansible-playbook release.yml --extra-vars "hosts=vipers user=starbuck"
 --extra-vars "@some_file.json"
 ```
 
-## 未完待续
+## 变量优先级
+- 考虑好在哪里定义变量, 不要使用相同的变量
+
+## 变量范围
+- Global: 配置文件, 环境变量, 命令行参数
+- Play: play和它所包含的结构, vars entries (vars; vars_files; vars_prompt), role defaults and vars.
+- Host: variables directly associated to a host, like inventory, include_vars, facts or registered task outputs
+
+## 变量示例
+```
+# 1. group_vars/all, site wide defaults
+---
+# file: /etc/ansible/group_vars/all
+# this is the site wide default
+ntp_server: default-time.example.com
+
+# 2. regional信息放在group_vars/region
+---
+# file: /etc/ansible/group_vars/boston
+ntp_server: boston-time.example.com
+
+# 3. host指定的变量
+---
+# file: /etc/ansible/host_vars/xyz.boston.example.com
+ntp_server: override.example.com
+```
+- role的默认变量放在roles/x/defaults/main.yml
+```
+---
+# file: roles/x/defaults/main.yml, ansible中其他变量都可以覆盖这个变量
+# if not overridden in inventory or as a parameter, this is the value that will be used
+http_port: 80
+```
+- roles/x/vars/main.yml中的变量不会被inventory值覆盖
+```
+---
+# file: roles/x/vars/main.yml
+# this will absolutely be used in this role
+http_port: 80
+
+# 覆盖role提供的默认值
+roles:
+   - { role: apache, http_port: 8080 }
+```
