@@ -186,4 +186,5 @@ dependencies:
    - { role: '/path/to/common/roles/foo', x: 1 }
 ``` 
 
-## 未完待续
+## roles中嵌入的模块和插件
+- 高级功能[](http://docs.ansible.com/ansible/playbooks_roles.html#id11)
