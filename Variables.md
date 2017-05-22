@@ -1,5 +1,5 @@
 # Variables
-- 使用variables应用于一些不用系统间有差异的值
+- 使用variables用于配置一些不用系统间有差异的值
 
 ## 有效的变量名
 - 字母/数字/下划线组成
@@ -120,7 +120,7 @@ ansible localhost -m setup -a "filter=ansible_local"
 ```
 {{ hostvars['asdf.example.com']['ansible_os_family'] }}
 ```
-- 在fact缓存关闭的情况下, ansible必须在当前play与asdf.example.com沟通以得到fact信息
+- 在fact缓存关闭的情况下, ansible必须在当前play与asdf.example.com通信以得到fact信息
 - ansible 1.8以上的版本, 支持保存playbooks运行时收集的facts
 - 假设有上千台主机, fact缓存可以被配置每晚运行一次, 一小部分主机的配置可以通过ad-hoc定时运行
 - 使用fact缓存, 不同groups之间的机器可以相互引用变量而不用在每次执行playbook时与被引用变量的主机通信
@@ -242,6 +242,13 @@ ansible-playbook release.yml --extra-vars "hosts=vipers user=starbuck"
 
 ## 变量优先级
 - 考虑好在哪里定义变量, 不要使用相同的变量
+- 变量优先级如下, 优先级从高到低
+- extra vars (在命令行中使用 -e)优先级最高
+- 然后是在inventory中定义的连接变量(比如ansible_ssh_user)
+- 接着是大多数的其它变量(命令行转换,play中的变量,included的变量,role中的变量等)
+- 然后是在inventory定义的其它变量
+- 然后是由系统发现的facts
+- 然后是 "role默认变量", 这个是最默认的值,很容易丧失优先权
 
 ## 变量范围
 - Global: 配置文件, 环境变量, 命令行参数
